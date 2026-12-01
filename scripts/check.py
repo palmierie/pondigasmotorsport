@@ -53,6 +53,9 @@ def check_data(root):
                 if r.get("logo") and not _file_exists_exact_case(root, r["logo"]):
                     problems.append(f"results.json seasons[{si}].races[{ri}]: logo not found (case-sensitive) {r['logo']}")
                 problems += _https_problem(r.get("watch"), f"results.json seasons[{si}].races[{ri}].watch")
+                for field in ("qualified", "started", "recap"):
+                    if r.get(field) is not None and not isinstance(r[field], str):
+                        problems.append(f"results.json seasons[{si}].races[{ri}].{field} must be text ({r[field]!r})")
         if "seasons" not in res:
             problems.append("results.json: missing 'seasons'")
     sch = _load(root, "schedule.json", problems)
