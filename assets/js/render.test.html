@@ -121,6 +121,32 @@ t("hero video: retina laptops get 1440p", () => eq(pickHeroVideo(env({ viewportW
 t("hero video: big monitors get 1440p", () => eq(pickHeroVideo(env({ viewportWidth: 1920, pixelRatio: 1 })), "/assets/video/hero-1440p.mp4"));
 t("hero video: tablets get 1080p", () => eq(pickHeroVideo(env({ viewportWidth: 820, pixelRatio: 2 })), "/assets/video/hero-1080p.mp4"));
 t("hero video: 720px is a phone and 721px is not", () => { eq(pickHeroVideo(env({ viewportWidth: 720 })), "/assets/video/hero-720p.mp4"); eq(pickHeroVideo(env({ viewportWidth: 721 })), "/assets/video/hero-1080p.mp4"); });
+const rd = (extra, data = {}) => R.renderResults({ ...data, seasons: [{ year: 2026, races: [{ event: "E", venue: "V", date: "2026-03-01", ...extra }] }] });
+t("stats line shows qualified, started and finished", () => ok(rd({ class: "AM", qualified: "P28", started: "P30", position: "P31" }).includes('<span class="row-meta">AM · Qualified P28 · Started P30 · Finished P31</span>'), rd({ class: "AM", qualified: "P28", started: "P30", position: "P31" })));
+t("started is hidden when it matches qualified", () => { const h = rd({ class: "AM", qualified: "P28", started: "P28", position: "P31" }); ok(h.includes('AM · Qualified P28 · Finished P31</span>') && !h.includes("Started"), h); });
+t("started match ignores case and spaces", () => { const h = rd({ qualified: "P28", started: " p28 ", position: "P31" }); ok(!h.includes("Started"), h); });
+t("started is hidden when missing", () => { const h = rd({ qualified: "P28", position: "P31" }); ok(h.includes("Qualified P28 · Finished P31") && !h.includes("Started"), h); });
+t("started shows when it differs", () => ok(rd({ qualified: "P28", started: "P30" }).includes("Qualified P28 · Started P30"), "missing"));
+t("DNF shows as typed without a finished label", () => { const h = rd({ class: "AM", qualified: "P28", position: "DNF" }); ok(h.includes('AM · Qualified P28 · DNF</span>') && !h.includes("Finished"), h); });
+t("upcoming shows as typed", () => { const h = rd({ class: "AM", position: "Upcoming" }); ok(h.includes('<span class="row-meta">AM · Upcoming</span>') && !h.includes("Finished"), h); });
+t("recap renders as paragraphs", () => ok(rd({ recap: "One.\n\nTwo & three." }).includes('<div class="row-recap"><p>One.</p><p>Two &amp; three.</p></div>'), rd({ recap: "One.\n\nTwo & three." })));
+t("recap is escaped", () => { const h = rd({ recap: '<b>x</b> "q"' }); ok(!h.includes("<b>x") && h.includes("&lt;b&gt;x&lt;/b&gt;"), h); });
+t("empty recap renders nothing", () => { ok(!rd({ recap: "  \n\n " }).includes("row-recap"), "blank"); ok(!rd({ recap: "" }).includes("row-recap"), "empty"); });
+t("recap comes after notes and before the watch button", () => {
+  const h = rd({ notes: "NOTE", recap: "RECAP" }, { watchUrl: "https://www.youtube.com/@x/streams" });
+  const a = h.indexOf("NOTE"), b = h.indexOf("RECAP"), c = h.indexOf("row-watch");
+  ok(a !== -1 && a < b && b < c, h);
+});
+t("latest result shows stats but no recap", () => {
+  const h = R.renderLatestResult({ seasons: [{ year: 2026, races: [{ event: "E", venue: "V", date: "2026-03-01", class: "AM", qualified: "P28", position: "P31", recap: "SECRET RECAP" }] }] });
+  ok(h.includes("AM · Qualified P28 · Finished P31") && !h.includes("row-recap") && !h.includes("SECRET RECAP"), h);
+});
+t("result without new fields has no recap block", () => { const h = rd({ class: "Class A", position: "P1" }); ok(!h.includes("row-recap") && h.includes("Class A · Finished P1"), h); });
+t("row with a photo gets a has-photo class", () => {
+  const h = rd({ photo: "/assets/photos/p.jpg" }, { watchUrl: "https://www.youtube.com/@x/streams" });
+  ok(h.includes('<li class="row box has-watch has-photo">') && h.includes('<img class="row-photo"'), h);
+});
+t("row without a photo has no has-photo class", () => ok(!rd({ class: "AM" }).includes("has-photo"), "present"));
 t("schedule row shows label, time and zone", () => {
   const h = R.renderSchedule({ timeLabel: "Race", timeZone: "ET", races: [{ event: "R1", venue: "V", date: "2027-01-05", time: "19:10" }] }, d("2027-01-01"));
   ok(h.includes("Tue, Jan 5, 2027 · Race 7:10 PM ET"), h);
@@ -153,7 +179,7 @@ t("result row omits meta when class and position are absent", () => {
 });
 t("result row shows meta joined by a middle dot", () => {
   const h = R.renderResults({ seasons: [{ year: 2026, races: [{ event: "E", venue: "V", date: "2026-03-01", class: "Class A", position: "P1" }] }] });
-  ok(h.includes('<span class="row-meta">Class A · P1</span>'), h);
+  ok(h.includes('<span class="row-meta">Class A · Finished P1</span>'), h);
 });
 t("next race renders a feature box", () => {
   const h = R.renderNextRace({ races: [{ event: "Soon", venue: "V", date: "2027-02-01" }] }, d("2027-01-01"));
