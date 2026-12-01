@@ -63,6 +63,13 @@ Read the README. Add <Round N> at <track> on <YYYY-MM-DD> to data/results.json w
 Read the README. Add these rounds to data/schedule.json: <Round, date, track, race time (e.g. 7:10 PM ET)>, <next round...>. Use the track logos in assets/tracks/. If any track has no logo yet, stop and tell me which ones so I can add them. Optional YouTube stream link for each round: <URL per round, or leave blank to use the default>, set as "watch". Optional onboard stream link for a round: <URL>, set as "onboard" (leave it out for rounds without one). Keep the existing timeLabel, timeZone and watchUrl. Run scripts/check.py, preview the Schedule page and the Next Race box on the home page, and tell me what changed. Don't merge until I say so.
 ```
 
+**Add a stream or replay link to a round**
+
+Use this on race day when the stream goes up, and again later if the replay link differs.
+```text
+Read the README. Set <URL> as "watch" on <Round N> at <track>. Put it in every place that round appears: data/schedule.json if it's still upcoming, and data/results.json if it already has a result (including an "Upcoming" entry). If I give an onboard link (<URL>), set it as "onboard" too. Don't change anything else, and don't touch the default watchUrl. Run scripts/check.py, preview the home page, the Schedule page and the Results page, and tell me where the Watch button now shows. Don't merge until I say so.
+```
+
 **Add an onboard link to a round**
 ```text
 Read the README. Add my onboard stream link <URL> as "onboard" on <Round N> at <track>. Put it in every place that round appears: data/schedule.json if it's still upcoming, and data/results.json if it already has a result. Don't change anything else. Run scripts/check.py, preview the Results page, the Schedule page and the home page, and tell me where the Watch Onboard button now shows. Don't merge until I say so.
