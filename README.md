@@ -42,7 +42,8 @@ Without a `logo`, the name is shown as text.
 Open this project in Claude Code, paste one of the prompts below and fill in the `<angle brackets>`. Claude follows this README, works on a branch, runs `scripts/check.py`, previews the pages and tells you what changed. Nothing goes live until you reply "Merge and push".
 
 **How the site decides what to show**
-- **Schedule page and Next Race box:** the rounds in `data/schedule.json` that haven't happened yet, soonest first. A finished round drops off by itself once its date has passed.
+- **Schedule page:** every round in `data/schedule.json`, in date order. Once a round's date has passed (end of that day, visitor's local time) it is marked "Completed" by itself, and its button becomes "Watch replay", shown only if the round has its own `watch` link.
+- **Next Race box (home page):** the first round that hasn't happened yet.
 - **Latest Result box (home page):** the entry in `data/results.json` with the most recent date, even if its position says "Upcoming". The Results page lists every entry, newest first.
 - **Watch buttons:** every race item links to the round's `watch` URL, or the file's default `watchUrl` if the round has none.
 - **Watch Onboard buttons:** shown only for rounds that have their own `onboard` link (no default), next to the Watch button.
