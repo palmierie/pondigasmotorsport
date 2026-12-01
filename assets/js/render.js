@@ -49,15 +49,33 @@ function upcoming(data, today) {
 const isHttps = (u) => typeof u === "string" && u.startsWith("https://");
 const watchHref = (r, opts = {}) => (opts.watch ? [r.watch, opts.watch.url].find(isHttps) || "" : "");
 
+// "AM · Qualified P28 · Started P30 · Finished P31". Started only shows when it differs from Qualified;
+// P-numbers read "Finished P31", anything else (DNF, DSQ, Upcoming) shows as typed.
+const clean = (v) => String(v ?? "").trim();
+function statsLine(r) {
+  const parts = [];
+  if (clean(r.class)) parts.push(e(clean(r.class)));
+  if (clean(r.qualified)) parts.push(`Qualified ${e(clean(r.qualified))}`);
+  if (clean(r.started) && clean(r.started).toLowerCase() !== clean(r.qualified).toLowerCase()) parts.push(`Started ${e(clean(r.started))}`);
+  if (clean(r.position)) parts.push(/^P\d+$/i.test(clean(r.position)) ? `Finished ${e(clean(r.position))}` : e(clean(r.position)));
+  return parts.join(" · ");
+}
+
+// Recap: plain text, a blank line starts a new paragraph.
+function recapBlock(text) {
+  const paras = String(text ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return paras.length ? `<div class="row-recap">${paras.map((p) => `<p>${e(p)}</p>`).join("")}</div>` : "";
+}
+
 function raceSpans(r, opts = {}) {
-  const { result = false, timeLabel = "", timeZone = "", logo = false, watch = null } = opts;
+  const { result = false, timeLabel = "", timeZone = "", logo = false, watch = null, recap = false } = opts;
   const href = watchHref(r, opts);
   // Label and zone only make sense next to a real time: "Race 7:10 PM ET".
   const time = formatTime(r.time);
   const timeText = time ? [timeLabel, time, timeZone].filter(Boolean).join(" ") : "";
   const dateText = result ? formatDate(r.date) : [formatRange(r), timeText].filter(Boolean).join(" · ");
   const title = r.link ? `<a href="${e(r.link)}" rel="noopener">${e(r.event)}</a>` : e(r.event);
-  const meta = [r.class, r.position].filter(Boolean).map(e).join(" · ");
+  const meta = statsLine(r);
   return (
     // Track logo tile: schedule rows and the Next Race box only (opted in via `logo`).
     (logo && r.logo ? `<span class="row-logo"><img src="${e(r.logo)}" alt="" data-logo></span>` : "") +
@@ -67,6 +85,7 @@ function raceSpans(r, opts = {}) {
     `<span class="row-venue">${e(r.venue)}</span>` +
     (meta ? `<span class="row-meta">${meta}</span>` : "") +
     (r.notes ? `<span class="row-notes">${e(r.notes)}</span>` : "") +
+    (recap ? recapBlock(r.recap) : "") +
     (href
       ? `<span class="row-watch"><a class="btn watch-btn" href="${e(href)}" target="_blank" rel="noopener">${e(watch.label)}<span class="visually-hidden"> (opens in a new tab)</span></a></span>`
       : "")
@@ -85,7 +104,7 @@ export function renderResults(data) {
   return seasons
     .map((s) => {
       const races = [...(s.races || [])].sort((a, b) => parseDate(b.date) - parseDate(a.date));
-      const body = races.length ? `<ol class="rows">${races.map((r) => row(r, { result: true, watch: { label: "Watch replay", url: data.watchUrl } })).join("")}</ol>` : empty("No results yet.");
+      const body = races.length ? `<ol class="rows">${races.map((r) => row(r, { result: true, recap: true, watch: { label: "Watch replay", url: data.watchUrl } })).join("")}</ol>` : empty("No results yet.");
       return `<section class="season"><h2>${e(s.year)}</h2>${body}</section>`;
     })
     .join("");
