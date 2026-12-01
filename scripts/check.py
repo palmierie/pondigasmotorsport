@@ -53,6 +53,7 @@ def check_data(root):
                 if r.get("logo") and not _file_exists_exact_case(root, r["logo"]):
                     problems.append(f"results.json seasons[{si}].races[{ri}]: logo not found (case-sensitive) {r['logo']}")
                 problems += _https_problem(r.get("watch"), f"results.json seasons[{si}].races[{ri}].watch")
+                problems += _https_problem(r.get("onboard"), f"results.json seasons[{si}].races[{ri}].onboard")
                 for field in ("qualified", "started", "recap"):
                     if r.get(field) is not None and not isinstance(r[field], str):
                         problems.append(f"results.json seasons[{si}].races[{ri}].{field} must be text ({r[field]!r})")
@@ -75,6 +76,7 @@ def check_data(root):
             if r.get("logo") and not _file_exists_exact_case(root, r["logo"]):
                 problems.append(f"schedule.json races[{i}]: logo not found (case-sensitive) {r['logo']}")
             problems += _https_problem(r.get("watch"), f"schedule.json races[{i}].watch")
+            problems += _https_problem(r.get("onboard"), f"schedule.json races[{i}].onboard")
             if r.get("endDate"):
                 e = _date(r["endDate"])
                 if not e:
