@@ -119,7 +119,10 @@ section h2 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); margin: 0 0 24px; }
 .feature.has-logo > span:not(.row-logo) { grid-column: 2; }
 
 /* Watch button: trailing column on rows, under the text in cards */
-.row-watch { justify-self: end; align-self: center; }
+.row-watch { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-self: end; align-self: center; }
+/* "Watch Onboard": outlined secondary button, same height as the green Watch button */
+.onboard-btn { padding: 9px 17px; font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; line-height: 1.3; white-space: nowrap; }
+.onboard-btn:hover { background: var(--ink); color: var(--page); }
 .row.has-watch { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 1fr) auto; }
 .row.has-logo.has-watch { grid-template-columns: 112px minmax(0, 18rem) minmax(0, 1fr) minmax(0, 1fr) auto; }
 .row.has-watch .row-meta, .row.has-watch .row-notes, .row.has-watch .row-recap { grid-column: 2 / 4; }
@@ -128,8 +131,8 @@ section h2 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); margin: 0 0 24px; }
 .row.has-logo.has-watch .row-meta, .row.has-logo.has-watch .row-notes, .row.has-logo.has-watch .row-recap { grid-column: 2 / 5; }
 .feature .row-watch { justify-self: start; margin-top: 12px; }
 
-/* tablets (721-1000px): tile | stacked text | button, so title and venue keep their width */
-@media (min-width: 721px) and (max-width: 1000px) {
+/* tablets and small laptops (721-1200px): tile | stacked text | buttons, so title and venue keep their width */
+@media (min-width: 721px) and (max-width: 1200px) {
   .row.has-logo, .row.has-logo.has-watch { grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; }
   .row.has-logo:not(.has-watch) { grid-template-columns: 112px minmax(0, 1fr); }
   .row.has-watch:not(.has-logo) { grid-template-columns: minmax(0, 1fr) auto; }

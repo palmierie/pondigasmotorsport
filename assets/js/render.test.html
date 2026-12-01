@@ -147,6 +147,47 @@ t("row with a photo gets a has-photo class", () => {
   ok(h.includes('<li class="row box has-watch has-photo">') && h.includes('<img class="row-photo"'), h);
 });
 t("row without a photo has no has-photo class", () => ok(!rd({ class: "AM" }).includes("has-photo"), "present"));
+const OB = "https://www.youtube.com/live/abc123";
+const obBtn = '<a class="box onboard-btn" href="' + OB + '" target="_blank" rel="noopener">Watch Onboard<span class="visually-hidden"> (opens in a new tab)</span></a>';
+t("onboard link renders a Watch Onboard button after the Watch button", () => {
+  const h = R.renderSchedule({ watchUrl: YT, races: [{ ...wRound, onboard: OB }] }, d("2027-01-01"));
+  ok(h.includes(obBtn) && h.indexOf("watch-btn") !== -1 && h.indexOf("watch-btn") < h.indexOf("onboard-btn"), h);
+});
+t("onboard button opens in a new tab with noopener and screen reader text", () => {
+  const h = R.renderSchedule({ watchUrl: YT, races: [{ ...wRound, onboard: OB }] }, d("2027-01-01"));
+  const a = (h.match(/<a class="box onboard-btn"[^>]*>/) || [""])[0];
+  ok(a.includes('target="_blank"') && a.includes('rel="noopener"') && h.includes("(opens in a new tab)"), h);
+});
+t("no onboard link means no onboard button", () => {
+  const h = R.renderSchedule({ watchUrl: YT, races: [wRound] }, d("2027-01-01"));
+  ok(!h.includes("onboard") && h.includes("watch-btn"), h);
+});
+t("non-https onboard links are not rendered", () => {
+  for (const bad of ["javascript:alert(1)", "www.x.com"]) {
+    const h = R.renderSchedule({ watchUrl: YT, races: [{ ...wRound, onboard: bad }] }, d("2027-01-01"));
+    ok(!h.includes("onboard-btn") && !h.includes("javascript") && h.includes("watch-btn"), h);
+  }
+});
+t("onboard url is escaped in the attribute", () => {
+  const h = R.renderSchedule({ watchUrl: YT, races: [{ ...wRound, onboard: 'https://x.com/"onmouseover="alert(1)<b>' }] }, d("2027-01-01"));
+  ok(!h.includes('"onmouseover="') && !h.includes("<b>"), h);
+});
+t("onboard button shows without an official watch link", () => {
+  const h = R.renderSchedule({ races: [{ ...wRound, onboard: OB }] }, d("2027-01-01"));
+  ok(h.includes(obBtn) && !h.includes("watch-btn") && h.includes("row-watch") && h.includes("has-watch"), h);
+});
+t("results row shows the onboard button", () => {
+  const h = rd({ onboard: OB }, { watchUrl: "https://www.youtube.com/@x/streams" });
+  ok(h.includes(obBtn) && h.indexOf(">Watch replay<") < h.indexOf("onboard-btn"), h);
+});
+t("next race card shows the onboard button", () => ok(R.renderNextRace({ watchUrl: YT, races: [{ ...wRound, onboard: OB }] }, d("2027-01-01")).includes(obBtn), "missing"));
+t("latest result card shows the onboard button", () => ok(R.renderLatestResult({ watchUrl: YT, seasons: [{ year: 2026, races: [{ event: "E", venue: "V", date: "2026-03-01", onboard: OB }] }] }).includes(obBtn), "missing"));
+t("onboard button is not nested inside another link", () => {
+  const h = R.renderSchedule({ watchUrl: YT, races: [{ ...wRound, link: "https://r.com", onboard: OB }] }, d("2027-01-01"));
+  const start = h.indexOf('<a class="box onboard-btn"'), end = h.indexOf("</a>", start);
+  const titleStart = h.indexOf('<a href="https://r.com"'), titleEnd = h.indexOf("</a>", titleStart);
+  ok(start !== -1 && !h.slice(start + 3, end).includes("<a ") && titleEnd < start, h);
+});
 t("schedule row shows label, time and zone", () => {
   const h = R.renderSchedule({ timeLabel: "Race", timeZone: "ET", races: [{ event: "R1", venue: "V", date: "2027-01-05", time: "19:10" }] }, d("2027-01-01"));
   ok(h.includes("Tue, Jan 5, 2027 · Race 7:10 PM ET"), h);
