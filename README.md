@@ -17,17 +17,19 @@ Edit the JSON files in `data/`, then run `scripts/check.py` before pushing. Date
 
 **Add a result** (`data/results.json`, inside the season's `races`; create a new season object for a new year):
 ```json
-{ "event": "Round 3", "venue": "Example Raceway", "date": "2026-07-18", "class": "Class A", "qualified": "P5", "started": "P7", "position": "P2", "notes": "Optional", "recap": "A few sentences about the race.", "photo": "/assets/photos/round3.jpg", "logo": "/assets/tracks/example-raceway.webp", "watch": "https://www.youtube.com/watch?v=VIDEO_ID" }
+{ "event": "Round 3", "venue": "Example Raceway", "date": "2026-07-18", "class": "Class A", "qualified": "P5", "started": "P7", "position": "P2", "notes": "Optional", "recap": "A few sentences about the race.", "photo": "/assets/photos/round3.jpg", "logo": "/assets/tracks/example-raceway.webp", "watch": "https://www.youtube.com/watch?v=VIDEO_ID", "onboard": "https://www.youtube.com/live/ONBOARD_ID" }
 ```
-`class`, `qualified`, `started`, `position`, `notes`, `recap`, `photo`, `logo` and `watch` are optional. The result row shows a stats line like "AM · Qualified P28 · Started P30 · Finished P31": `started` only appears when it differs from `qualified`, and a P-number finish reads "Finished P31" (DNF, DSQ or Upcoming show as typed). `notes` is a one-line aside; `recap` is your race summary, shown in full under the stats on the Results page (not on the home page card). In `recap`, a blank line starts a new paragraph, so in the JSON file write `\n\n` between paragraphs. Keep recaps short. The `logo` (a track logo from `assets/tracks/`) shows in the home page's Latest Result box; the Results page rows don't show logos.
+`class`, `qualified`, `started`, `position`, `notes`, `recap`, `photo`, `logo`, `watch` and `onboard` are optional. The result row shows a stats line like "AM · Qualified P28 · Started P30 · Finished P31": `started` only appears when it differs from `qualified`, and a P-number finish reads "Finished P31" (DNF, DSQ or Upcoming show as typed). `notes` is a one-line aside; `recap` is your race summary, shown in full under the stats on the Results page (not on the home page card). In `recap`, a blank line starts a new paragraph, so in the JSON file write `\n\n` between paragraphs. Keep recaps short. The `logo` (a track logo from `assets/tracks/`) shows in the home page's Latest Result box; the Results page rows don't show logos.
 
 **Add a race to the schedule** (`data/schedule.json`). Past races drop off automatically:
 ```json
-{ "event": "Round 4", "venue": "Sample Circuit", "date": "2027-09-04", "time": "18:00", "endDate": "2027-09-05", "link": "https://example.com", "logo": "/assets/tracks/sample-circuit.webp", "watch": "https://www.youtube.com/watch?v=VIDEO_ID" }
+{ "event": "Round 4", "venue": "Sample Circuit", "date": "2027-09-04", "time": "18:00", "endDate": "2027-09-05", "link": "https://example.com", "logo": "/assets/tracks/sample-circuit.webp", "watch": "https://www.youtube.com/watch?v=VIDEO_ID", "onboard": "https://www.youtube.com/live/ONBOARD_ID" }
 ```
-`time` (24-hour `HH:MM`, shown as e.g. 6:00 PM), `endDate`, `link`, `logo` and `watch` are optional. `logo` is a track logo from `assets/tracks/`, shown in a dark square tile on the Schedule page and in the Next Race box (logos should be artwork made for dark backgrounds; `scripts/check.py` reports a missing or wrong-case file). A time zone and label are shown next to `time` only if the top of the file sets `timeZone` and `timeLabel` (see "League info" below).
+`time` (24-hour `HH:MM`, shown as e.g. 6:00 PM), `endDate`, `link`, `logo`, `watch` and `onboard` are optional. `logo` is a track logo from `assets/tracks/`, shown in a dark square tile on the Schedule page and in the Next Race box (logos should be artwork made for dark backgrounds; `scripts/check.py` reports a missing or wrong-case file). A time zone and label are shown next to `time` only if the top of the file sets `timeZone` and `timeLabel` (see "League info" below).
 
 **Watch buttons.** Every race item (Schedule rows, Results rows, and the home page's Next Race and Latest Result cards) has a green button that opens YouTube in a new tab: "Watch" on schedule items, "Watch replay" on results items. The link is the round's own `watch` if it has one, otherwise the `watchUrl` at the top of the file (schedule: the channel's live page, results: its streams page). Only `https://` links are used, and `scripts/check.py` reports anything else. With no `watch` and no `watchUrl`, an item shows no button.
+
+**Watch Onboard button.** If a round has its own `onboard` link (your onboard POV stream on YouTube), an outlined "Watch Onboard" button appears next to the Watch button on all of those same places. There is no default: a round without an `onboard` link shows no onboard button, so add the link when you schedule or finish streaming that race. Only `https://` links are used and `scripts/check.py` reports anything else.
 
 **Add a sponsor** (`data/sponsors.json`). Put the logo in `assets/logos/`:
 ```json
@@ -47,7 +49,7 @@ Open this project in Claude Code, paste one of the prompts below and fill in the
 
 **After a race: record the result**
 ```text
-Read the README. In data/results.json, record <Round N> at <track> on <YYYY-MM-DD>: I finished <P3 / DNF / DSQ> in <class, e.g. GT3 Pro-AM>. I qualified <P#> and started <P#, only if different from where I qualified>. Recap: <a few sentences, with a blank line between paragraphs>. Optional one-line note: <note>. If there is already an "Upcoming" entry for this round, update it and keep its track logo and watch link; otherwise add a new entry with the track's logo from assets/tracks/. If I give a replay link (<URL>), set it as the entry's "watch". Run scripts/check.py, preview the home page and the Results page, and tell me what changed. Don't merge until I say so.
+Read the README. In data/results.json, record <Round N> at <track> on <YYYY-MM-DD>: I finished <P3 / DNF / DSQ> in <class, e.g. GT3 Pro-AM>. I qualified <P#> and started <P#, only if different from where I qualified>. Recap: <a few sentences, with a blank line between paragraphs>. Optional one-line note: <note>. If there is already an "Upcoming" entry for this round, update it and keep its track logo and watch link; otherwise add a new entry with the track's logo from assets/tracks/. If I give a replay link (<URL>), set it as the entry's "watch". If I give an onboard link (<URL>), set it as the entry's "onboard". Run scripts/check.py, preview the home page and the Results page, and tell me what changed. Don't merge until I say so.
 ```
 
 **Show the next race as "Upcoming" in Latest Result**
@@ -57,7 +59,7 @@ Read the README. Add <Round N> at <track> on <YYYY-MM-DD> to data/results.json w
 
 **Add rounds to the schedule**
 ```text
-Read the README. Add these rounds to data/schedule.json: <Round, date, track, race time (e.g. 7:10 PM ET)>, <next round...>. Use the track logos in assets/tracks/. If any track has no logo yet, stop and tell me which ones so I can add them. Optional YouTube stream link for each round: <URL per round, or leave blank to use the default>, set as "watch". Keep the existing timeLabel, timeZone and watchUrl. Run scripts/check.py, preview the Schedule page and the Next Race box on the home page, and tell me what changed. Don't merge until I say so.
+Read the README. Add these rounds to data/schedule.json: <Round, date, track, race time (e.g. 7:10 PM ET)>, <next round...>. Use the track logos in assets/tracks/. If any track has no logo yet, stop and tell me which ones so I can add them. Optional YouTube stream link for each round: <URL per round, or leave blank to use the default>, set as "watch". Optional onboard stream link for a round: <URL>, set as "onboard" (leave it out for rounds without one). Keep the existing timeLabel, timeZone and watchUrl. Run scripts/check.py, preview the Schedule page and the Next Race box on the home page, and tell me what changed. Don't merge until I say so.
 ```
 
 **Change a round (date, time or track)**
