@@ -45,6 +45,7 @@ Open this project in Claude Code, paste one of the prompts below and fill in the
 - **Schedule page and Next Race box:** the rounds in `data/schedule.json` that haven't happened yet, soonest first. A finished round drops off by itself once its date has passed.
 - **Latest Result box (home page):** the entry in `data/results.json` with the most recent date, even if its position says "Upcoming". The Results page lists every entry, newest first.
 - **Watch buttons:** every race item links to the round's `watch` URL, or the file's default `watchUrl` if the round has none.
+- **Watch Onboard buttons:** shown only for rounds that have their own `onboard` link (no default), next to the Watch button.
 - **Track logos:** files in `assets/tracks/` (`road-atlanta`, `mid-ohio`, `monza`, `nurburgring`, `sonoma`, `brands-hatch`, `daytona`, `watkins-glen`). A new track needs its own logo file there.
 
 **After a race: record the result**
@@ -60,6 +61,11 @@ Read the README. Add <Round N> at <track> on <YYYY-MM-DD> to data/results.json w
 **Add rounds to the schedule**
 ```text
 Read the README. Add these rounds to data/schedule.json: <Round, date, track, race time (e.g. 7:10 PM ET)>, <next round...>. Use the track logos in assets/tracks/. If any track has no logo yet, stop and tell me which ones so I can add them. Optional YouTube stream link for each round: <URL per round, or leave blank to use the default>, set as "watch". Optional onboard stream link for a round: <URL>, set as "onboard" (leave it out for rounds without one). Keep the existing timeLabel, timeZone and watchUrl. Run scripts/check.py, preview the Schedule page and the Next Race box on the home page, and tell me what changed. Don't merge until I say so.
+```
+
+**Add an onboard link to a round**
+```text
+Read the README. Add my onboard stream link <URL> as "onboard" on <Round N> at <track>. Put it in every place that round appears: data/schedule.json if it's still upcoming, and data/results.json if it already has a result. Don't change anything else. Run scripts/check.py, preview the Results page, the Schedule page and the home page, and tell me where the Watch Onboard button now shows. Don't merge until I say so.
 ```
 
 **Change a round (date, time or track)**
