@@ -248,9 +248,39 @@ t("dates show weekday in US style", () => {
   ok(h.includes("Tue, Nov 24, 2026"), h);
 });
 t("empty results shows message", () => ok(R.renderResults({ seasons: [] }).includes("No results yet."), "no msg"));
-t("empty schedule shows message", () => ok(R.renderSchedule({ races: [] }, d("2027-01-01")).includes("No upcoming races."), "no msg"));
+t("empty schedule shows message", () => ok(R.renderSchedule({ races: [] }, d("2027-01-01")).includes("No races scheduled."), "no msg"));
 t("race today is upcoming", () => ok(R.renderSchedule({ races: [{ event: "Today", venue: "V", date: "2027-01-01" }] }, d("2027-01-01")).includes("Today"), "missing"));
-t("race yesterday is excluded", () => ok(!R.renderSchedule({ races: [{ event: "Old", venue: "V", date: "2026-12-31" }] }, d("2027-01-01")).includes("Old"), "present"));
+const done = { event: "Old", venue: "V", date: "2026-12-31" };
+t("past round stays on the schedule marked Completed", () => {
+  const h = R.renderSchedule({ races: [done] }, d("2027-01-01"));
+  ok(h.includes("Old") && h.includes('<span class="row-meta">Completed</span>'), h);
+});
+t("upcoming and today rounds are not marked Completed", () => {
+  const h = R.renderSchedule({ races: [{ ...done, date: "2027-01-01" }, { ...done, event: "New", date: "2027-02-01" }] }, d("2027-01-01"));
+  ok(!h.includes("Completed"), h);
+});
+t("multi-day race still running is not Completed", () => ok(!R.renderSchedule({ races: [{ event: "Long", venue: "V", date: "2026-12-31", endDate: "2027-01-02" }] }, d("2027-01-01")).includes("Completed"), "marked"));
+t("schedule is in date order with completed rounds first", () => {
+  const h = R.renderSchedule({ races: [{ event: "Next", venue: "V", date: "2027-02-01" }, done] }, d("2027-01-01"));
+  ok(h.indexOf(">Old<") !== -1 && h.indexOf(">Old<") < h.indexOf(">Next<"), h);
+});
+t("completed round with its own watch link shows Watch replay", () => {
+  const h = R.renderSchedule({ watchUrl: YT, races: [{ ...done, watch: "https://www.youtube.com/watch?v=abc" }] }, d("2027-01-01"));
+  ok(h.includes('href="https://www.youtube.com/watch?v=abc"') && h.includes(">Watch replay<span") && !h.includes(">Watch<span"), h);
+});
+t("completed round without its own watch link shows no button", () => {
+  const h = R.renderSchedule({ watchUrl: YT, races: [done] }, d("2027-01-01"));
+  ok(!h.includes("row-watch") && !h.includes(YT) && !h.includes("has-watch"), h);
+});
+t("completed round keeps the onboard button", () => {
+  const h = R.renderSchedule({ watchUrl: YT, races: [{ ...done, onboard: "https://www.youtube.com/live/ob" }] }, d("2027-01-01"));
+  ok(h.includes("Watch Onboard") && !h.includes("Watch replay"), h);
+});
+t("upcoming round still says Watch and uses the default link", () => {
+  const h = R.renderSchedule({ watchUrl: YT, races: [{ event: "Next", venue: "V", date: "2027-02-01" }] }, d("2027-01-01"));
+  ok(h.includes(">Watch<span") && h.includes(YT) && !h.includes("Watch replay"), h);
+});
+t("next race box never shows Completed", () => ok(!R.renderNextRace({ races: [done, { event: "Next", venue: "V", date: "2027-02-01" }] }, d("2027-01-01")).includes("Completed"), "marked"));
 t("multi-day race still running is upcoming", () => ok(R.renderSchedule({ races: [{ event: "Long", venue: "V", date: "2026-12-31", endDate: "2027-01-02" }] }, d("2027-01-01")).includes("Long"), "missing"));
 t("schedule sorted ascending", () => {
   const h = R.renderSchedule({ races: [{ event: "B", venue: "V", date: "2027-06-01" }, { event: "A", venue: "V", date: "2027-02-01" }] }, d("2027-01-01"));

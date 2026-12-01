@@ -37,6 +37,8 @@ function formatRange(r) {
   return formatDate(r.date);
 }
 
+const isDone = (r, today) => parseDate(r.endDate || r.date) < startOfDay(today);
+
 function upcoming(data, today) {
   const t = startOfDay(today);
   return (data.races || [])
@@ -70,7 +72,7 @@ function recapBlock(text) {
 }
 
 function raceSpans(r, opts = {}) {
-  const { result = false, timeLabel = "", timeZone = "", logo = false, watch = null, recap = false } = opts;
+  const { result = false, timeLabel = "", timeZone = "", logo = false, watch = null, recap = false, completed = false } = opts;
   const href = watchHref(r, opts);
   const onboard = onboardHref(r, opts);
   // Label and zone only make sense next to a real time: "Race 7:10 PM ET".
@@ -78,7 +80,7 @@ function raceSpans(r, opts = {}) {
   const timeText = time ? [timeLabel, time, timeZone].filter(Boolean).join(" ") : "";
   const dateText = result ? formatDate(r.date) : [formatRange(r), timeText].filter(Boolean).join(" · ");
   const title = r.link ? `<a href="${e(r.link)}" rel="noopener">${e(r.event)}</a>` : e(r.event);
-  const meta = statsLine(r);
+  const meta = completed ? "Completed" : statsLine(r);
   return (
     // Track logo tile: schedule rows and the Next Race box only (opted in via `logo`).
     (logo && r.logo ? `<span class="row-logo"><img src="${e(r.logo)}" alt="" data-logo></span>` : "") +
@@ -118,11 +120,15 @@ export function renderResults(data) {
     .join("");
 }
 
+// Every round, in date order. Finished rounds are marked "Completed" and offer "Watch replay" only
+// when the round has its own link (the default channel link is a live page, not a replay).
 export function renderSchedule(data, today) {
-  const races = upcoming(data, today);
-  if (!races.length) return empty("No upcoming races.");
-  const opts = { timeLabel: data.timeLabel, timeZone: data.timeZone, logo: true, watch: { label: "Watch", url: data.watchUrl } };
-  return `<ol class="rows">${races.map((r) => row(r, opts)).join("")}</ol>`;
+  const races = [...(data.races || [])].sort((a, b) => parseDate(a.date) - parseDate(b.date));
+  if (!races.length) return empty("No races scheduled.");
+  const base = { timeLabel: data.timeLabel, timeZone: data.timeZone, logo: true };
+  const upcomingOpts = { ...base, watch: { label: "Watch", url: data.watchUrl } };
+  const doneOpts = { ...base, completed: true, watch: { label: "Watch replay", url: "" } };
+  return `<ol class="rows">${races.map((r) => row(r, isDone(r, today) ? doneOpts : upcomingOpts)).join("")}</ol>`;
 }
 
 export function renderNextRace(data, today) {
