@@ -124,6 +124,7 @@ section h2 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); margin: 0 0 24px; }
 .row.has-logo.has-watch { grid-template-columns: 112px minmax(0, 18rem) minmax(0, 1fr) minmax(0, 1fr) auto; }
 .row.has-watch .row-meta, .row.has-watch .row-notes, .row.has-watch .row-recap { grid-column: 2 / 4; }
 .row.has-watch .row-watch { grid-row: 1; grid-column: -2; }
+.row.has-watch.has-photo .row-watch { grid-row: 2; } /* the full-width photo takes row 1 */
 .row.has-logo.has-watch .row-meta, .row.has-logo.has-watch .row-notes, .row.has-logo.has-watch .row-recap { grid-column: 2 / 5; }
 .feature .row-watch { justify-self: start; margin-top: 12px; }
 
@@ -135,6 +136,7 @@ section h2 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); margin: 0 0 24px; }
   .row.has-logo > .row-logo { grid-row: 1 / span 3; }
   .row.has-logo > span:not(.row-logo):not(.row-watch) { grid-column: 2; }
   .row.has-watch > .row-watch { grid-row: 1 / span 3; }
+  .row.has-watch.has-photo > .row-watch { grid-row: 2 / span 3; }
   .row.has-logo.has-watch > .row-watch { grid-column: 3; }
   .row.has-watch:not(.has-logo) > .row-watch { grid-column: 2; }
   .row.has-watch:not(.has-logo) > span:not(.row-watch), .row.has-watch:not(.has-logo) > .row-recap { grid-column: 1; }
@@ -184,7 +186,7 @@ section h2 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); margin: 0 0 24px; }
   .row.has-logo { grid-template-columns: minmax(0, 1fr); }
   .row.has-watch, .row.has-logo.has-watch { grid-template-columns: minmax(0, 1fr); }
   .row.has-watch .row-meta, .row.has-watch .row-notes, .row.has-watch .row-recap, .row.has-logo.has-watch .row-meta, .row.has-logo.has-watch .row-notes, .row.has-logo.has-watch .row-recap { grid-column: auto; }
-  .row.has-watch .row-watch { grid-row: auto; grid-column: auto; }
+  .row.has-watch .row-watch, .row.has-watch.has-photo .row-watch { grid-row: auto; grid-column: auto; }
   .row-watch { justify-self: start; margin-top: 8px; }
   .row-logo { width: 88px; height: 88px; padding: 8px; }
   .feature.has-logo { grid-template-columns: 88px minmax(0, 1fr); column-gap: 16px; }

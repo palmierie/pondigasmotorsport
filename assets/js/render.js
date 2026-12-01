@@ -94,7 +94,8 @@ function raceSpans(r, opts = {}) {
 
 const withLogo = (r, opts = {}) => (opts.logo && r.logo ? " has-logo" : "");
 const withWatch = (r, opts = {}) => (watchHref(r, opts) ? " has-watch" : "");
-const classes = (r, opts) => withLogo(r, opts) + withWatch(r, opts);
+const withPhoto = (r) => (r.photo ? " has-photo" : "");
+const classes = (r, opts) => withLogo(r, opts) + withWatch(r, opts) + withPhoto(r);
 const row = (r, opts) => `<li class="row box${classes(r, opts)}">${raceSpans(r, opts)}</li>`;
 const feature = (r, opts) => `<div class="box feature${classes(r, opts)}">${raceSpans(r, opts)}</div>`;
 

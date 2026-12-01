@@ -142,6 +142,11 @@ t("latest result shows stats but no recap", () => {
   ok(h.includes("AM · Qualified P28 · Finished P31") && !h.includes("row-recap") && !h.includes("SECRET RECAP"), h);
 });
 t("result without new fields has no recap block", () => { const h = rd({ class: "Class A", position: "P1" }); ok(!h.includes("row-recap") && h.includes("Class A · Finished P1"), h); });
+t("row with a photo gets a has-photo class", () => {
+  const h = rd({ photo: "/assets/photos/p.jpg" }, { watchUrl: "https://www.youtube.com/@x/streams" });
+  ok(h.includes('<li class="row box has-watch has-photo">') && h.includes('<img class="row-photo"'), h);
+});
+t("row without a photo has no has-photo class", () => ok(!rd({ class: "AM" }).includes("has-photo"), "present"));
 t("schedule row shows label, time and zone", () => {
   const h = R.renderSchedule({ timeLabel: "Race", timeZone: "ET", races: [{ event: "R1", venue: "V", date: "2027-01-05", time: "19:10" }] }, d("2027-01-01"));
   ok(h.includes("Tue, Jan 5, 2027 · Race 7:10 PM ET"), h);
