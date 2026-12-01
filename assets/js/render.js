@@ -48,6 +48,8 @@ function upcoming(data, today) {
 // Watch link: the round's own `watch`, else the file's default; https only.
 const isHttps = (u) => typeof u === "string" && u.startsWith("https://");
 const watchHref = (r, opts = {}) => (opts.watch ? [r.watch, opts.watch.url].find(isHttps) || "" : "");
+// Onboard link: only the round's own `onboard` (no default), on the same surfaces as the Watch button.
+const onboardHref = (r, opts = {}) => (opts.watch && isHttps(r.onboard) ? r.onboard : "");
 
 // "AM · Qualified P28 · Started P30 · Finished P31". Started only shows when it differs from Qualified;
 // P-numbers read "Finished P31", anything else (DNF, DSQ, Upcoming) shows as typed.
@@ -70,6 +72,7 @@ function recapBlock(text) {
 function raceSpans(r, opts = {}) {
   const { result = false, timeLabel = "", timeZone = "", logo = false, watch = null, recap = false } = opts;
   const href = watchHref(r, opts);
+  const onboard = onboardHref(r, opts);
   // Label and zone only make sense next to a real time: "Race 7:10 PM ET".
   const time = formatTime(r.time);
   const timeText = time ? [timeLabel, time, timeZone].filter(Boolean).join(" ") : "";
@@ -86,14 +89,18 @@ function raceSpans(r, opts = {}) {
     (meta ? `<span class="row-meta">${meta}</span>` : "") +
     (r.notes ? `<span class="row-notes">${e(r.notes)}</span>` : "") +
     (recap ? recapBlock(r.recap) : "") +
-    (href
-      ? `<span class="row-watch"><a class="btn watch-btn" href="${e(href)}" target="_blank" rel="noopener">${e(watch.label)}<span class="visually-hidden"> (opens in a new tab)</span></a></span>`
+    (href || onboard
+      ? `<span class="row-watch">${
+          href ? `<a class="btn watch-btn" href="${e(href)}" target="_blank" rel="noopener">${e(watch.label)}<span class="visually-hidden"> (opens in a new tab)</span></a>` : ""
+        }${
+          onboard ? `<a class="box onboard-btn" href="${e(onboard)}" target="_blank" rel="noopener">Watch Onboard<span class="visually-hidden"> (opens in a new tab)</span></a>` : ""
+        }</span>`
       : "")
   );
 }
 
 const withLogo = (r, opts = {}) => (opts.logo && r.logo ? " has-logo" : "");
-const withWatch = (r, opts = {}) => (watchHref(r, opts) ? " has-watch" : "");
+const withWatch = (r, opts = {}) => (watchHref(r, opts) || onboardHref(r, opts) ? " has-watch" : "");
 const withPhoto = (r) => (r.photo ? " has-photo" : "");
 const classes = (r, opts) => withLogo(r, opts) + withWatch(r, opts) + withPhoto(r);
 const row = (r, opts) => `<li class="row box${classes(r, opts)}">${raceSpans(r, opts)}</li>`;
