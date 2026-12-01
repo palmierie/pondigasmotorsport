@@ -17,9 +17,9 @@ Edit the JSON files in `data/`, then run `scripts/check.py` before pushing. Date
 
 **Add a result** (`data/results.json`, inside the season's `races`; create a new season object for a new year):
 ```json
-{ "event": "Round 3", "venue": "Example Raceway", "date": "2026-07-18", "class": "Class A", "position": "P2", "notes": "Optional", "photo": "/assets/photos/round3.jpg", "logo": "/assets/tracks/example-raceway.webp", "watch": "https://www.youtube.com/watch?v=VIDEO_ID" }
+{ "event": "Round 3", "venue": "Example Raceway", "date": "2026-07-18", "class": "Class A", "qualified": "P5", "started": "P7", "position": "P2", "notes": "Optional", "recap": "A few sentences about the race.", "photo": "/assets/photos/round3.jpg", "logo": "/assets/tracks/example-raceway.webp", "watch": "https://www.youtube.com/watch?v=VIDEO_ID" }
 ```
-`class`, `position`, `notes`, `photo`, `logo` and `watch` are optional. The `logo` (a track logo from `assets/tracks/`) shows in the home page's Latest Result box; the Results page rows don't show logos.
+`class`, `qualified`, `started`, `position`, `notes`, `recap`, `photo`, `logo` and `watch` are optional. The result row shows a stats line like "AM · Qualified P28 · Started P30 · Finished P31": `started` only appears when it differs from `qualified`, and a P-number finish reads "Finished P31" (DNF, DSQ or Upcoming show as typed). `notes` is a one-line aside; `recap` is your race summary, shown in full under the stats on the Results page (not on the home page card). In `recap`, a blank line starts a new paragraph, so in the JSON file write `\n\n` between paragraphs. Keep recaps short. The `logo` (a track logo from `assets/tracks/`) shows in the home page's Latest Result box; the Results page rows don't show logos.
 
 **Add a race to the schedule** (`data/schedule.json`). Past races drop off automatically:
 ```json
@@ -47,7 +47,7 @@ Open this project in Claude Code, paste one of the prompts below and fill in the
 
 **After a race: record the result**
 ```text
-Read the README. In data/results.json, record <Round N> at <track> on <YYYY-MM-DD>: I finished <P3 / DNF / DSQ> in <class, e.g. GT3 Pro-AM>. Optional note: <note>. If there is already an "Upcoming" entry for this round, update it and keep its track logo and watch link; optional YouTube replay link for this race: <URL>, set as its "watch"; otherwise add a new entry with the track's logo from assets/tracks/. Run scripts/check.py, preview the home page and the Results page, and tell me what changed. Don't merge until I say so.
+Read the README. In data/results.json, record <Round N> at <track> on <YYYY-MM-DD>: I finished <P3 / DNF / DSQ> in <class, e.g. GT3 Pro-AM>. I qualified <P#> and started <P#, only if different from where I qualified>. Recap: <a few sentences, with a blank line between paragraphs>. Optional one-line note: <note>. If there is already an "Upcoming" entry for this round, update it and keep its track logo and watch link; otherwise add a new entry with the track's logo from assets/tracks/. If I give a replay link (<URL>), set it as the entry's "watch". Run scripts/check.py, preview the home page and the Results page, and tell me what changed. Don't merge until I say so.
 ```
 
 **Show the next race as "Upcoming" in Latest Result**
