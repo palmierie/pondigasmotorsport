@@ -140,8 +140,10 @@ export function renderNextRace(data, today) {
 export function renderLatestResult(data) {
   const all = (data.seasons || []).flatMap((s) => s.races || []);
   if (!all.length) return empty("No results yet.");
-  const latest = all.reduce((a, b) => (parseDate(b.date) > parseDate(a.date) ? b : a));
-  return feature(latest, { result: true, logo: true, watch: { label: "Watch replay", url: data.watchUrl } });
+  // A round with two races has two entries on one date: show them all, in file order.
+  const newest = Math.max(...all.map((r) => parseDate(r.date).getTime()));
+  const opts = { result: true, logo: true, watch: { label: "Watch replay", url: data.watchUrl } };
+  return all.filter((r) => parseDate(r.date).getTime() === newest).map((r) => feature(r, opts)).join("");
 }
 
 export function renderSponsors(data) {

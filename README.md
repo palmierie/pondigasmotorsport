@@ -44,12 +44,15 @@ Open this project in Claude Code, paste one of the prompts below and fill in the
 **How the site decides what to show**
 - **Schedule page:** every round in `data/schedule.json`, in date order. Once a round's date has passed (end of that day, visitor's local time) it is marked "Completed" by itself, and its button becomes "Watch replay", shown only if the round has its own `watch` link.
 - **Next Race box (home page):** the first round that hasn't happened yet.
-- **Latest Result box (home page):** the entry in `data/results.json` with the most recent date, even if its position says "Upcoming". The Results page lists every entry, newest first.
+- **Latest Result (home page):** every entry in `data/results.json` with the most recent date, even if its position says "Upcoming". The Results page lists every entry, newest first.
+- **Rounds with two races:** add one entry per race, with the same date and titles like "Round 2 · Race 1" and "Round 2 · Race 2". Entries on the same date show in file order, so put Race 2 first. The schedule keeps one entry per round.
 - **Watch buttons:** every race item links to the round's `watch` URL, or the file's default `watchUrl` if the round has none.
 - **Watch Onboard buttons:** shown only for rounds that have their own `onboard` link (no default), next to the Watch button.
 - **Track logos:** files in `assets/tracks/` (`road-atlanta`, `mid-ohio`, `monza`, `nurburgring`, `sonoma`, `brands-hatch`, `daytona`, `watkins-glen`). A new track needs its own logo file there.
 
 **After a race: record the result**
+
+For a round with two races, give the finish, qualifying, start and recap for each race.
 ```text
 Read the README. In data/results.json, record <Round N> at <track> on <YYYY-MM-DD>: I finished <P3 / DNF / DSQ> in <class, e.g. GT3 Pro-AM>. I qualified <P#> and started <P#, only if different from where I qualified>. Recap: <a few sentences, with a blank line between paragraphs>. Optional one-line note: <note>. If there is already an "Upcoming" entry for this round, update it and keep its track logo and watch link; otherwise add a new entry with the track's logo from assets/tracks/. If I give a replay link (<URL>), set it as the entry's "watch". If I give an onboard link (<URL>), set it as the entry's "onboard". Run scripts/check.py, preview the home page and the Results page, and tell me what changed. Don't merge until I say so.
 ```

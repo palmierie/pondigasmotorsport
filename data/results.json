@@ -5,6 +5,30 @@
       "year": 2026,
       "races": [
         {
+          "event": "Round 2 \u00b7 Race 2",
+          "venue": "Mid Ohio",
+          "date": "2026-12-01",
+          "class": "AM",
+          "position": "P16",
+          "started": "P39",
+          "recap": "I had a phenomenal drive, gaining 20 positions within the first 8 minutes of the race. Tire degradation from all the overtaking in the beginning of the race heavily affected the last 8 minutes. Happy with the finishing result.",
+          "logo": "/assets/tracks/mid-ohio.webp",
+          "watch": "https://www.youtube.com/watch?v=F2ojC5qJ-8A",
+          "onboard": "https://www.youtube.com/live/RmkW9G4DkPU"
+        },
+        {
+          "event": "Round 2 \u00b7 Race 1",
+          "venue": "Mid Ohio",
+          "date": "2026-12-01",
+          "class": "AM",
+          "position": "P39",
+          "qualified": "P36",
+          "recap": "It was tough to find room for a clean qualifying lap, leading to a starting place of 36th. First lap was chaotic and I took some damage requiring me to pit. I climbed back up to finish in 39th.",
+          "logo": "/assets/tracks/mid-ohio.webp",
+          "watch": "https://www.youtube.com/watch?v=F2ojC5qJ-8A",
+          "onboard": "https://www.youtube.com/live/RmkW9G4DkPU"
+        },
+        {
           "event": "Round 1",
           "venue": "Road Atlanta",
           "date": "2026-11-24",

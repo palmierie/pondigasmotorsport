@@ -317,6 +317,19 @@ t("latest result picks most recent race", () => {
   const h = R.renderLatestResult({ seasons: [{ year: 2026, races: [{ event: "Early", venue: "V", date: "2026-01-01" }, { event: "Recent", venue: "V", date: "2026-09-01" }] }] });
   ok(h.includes("Recent") && !h.includes("Early"), h);
 });
+const two = { seasons: [{ year: 2026, races: [{ event: "R2 Race 2", venue: "V", date: "2026-09-01" }, { event: "R2 Race 1", venue: "V", date: "2026-09-01" }, { event: "Early", venue: "V", date: "2026-01-01" }] }] };
+t("latest result shows every race from the most recent date", () => {
+  const h = R.renderLatestResult(two);
+  ok((h.match(/class="box feature/g) || []).length === 2 && !h.includes("Early"), h);
+});
+t("latest result keeps file order for races on the same date", () => {
+  const h = R.renderLatestResult(two);
+  ok(h.indexOf("R2 Race 2") !== -1 && h.indexOf("R2 Race 2") < h.indexOf("R2 Race 1"), h);
+});
+t("results page keeps file order for races on the same date", () => {
+  const h = R.renderResults(two);
+  ok(h.indexOf("R2 Race 2") < h.indexOf("R2 Race 1") && h.indexOf("R2 Race 1") < h.indexOf("Early"), h);
+});
 t("latest result empty message", () => ok(R.renderLatestResult({ seasons: [] }).includes("empty"), "no msg"));
 
 document.getElementById("out").textContent = out.join("\n") + `\n\n${failed ? "FAILED: " + failed : "ALL PASS"}`;
