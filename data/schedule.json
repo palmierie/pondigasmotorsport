@@ -26,7 +26,8 @@
       "venue": "Monza",
       "date": "2026-12-08",
       "time": "19:10",
-      "logo": "/assets/tracks/monza.webp"
+      "logo": "/assets/tracks/monza.webp",
+      "watch": "https://www.youtube.com/live/7JP-A9I4qes"
     },
     {
       "event": "Round 4",
