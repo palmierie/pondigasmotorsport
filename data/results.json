@@ -5,6 +5,18 @@
       "year": 2026,
       "races": [
         {
+          "event": "Round 3",
+          "venue": "Monza",
+          "date": "2026-12-08",
+          "class": "AM",
+          "position": "P29",
+          "qualified": "P30",
+          "recap": "Tricky qualifying conditions with a wet to dry track led to only qualifying 30th. During the race I had made it up into 16th position by lap 14. I got a drive through penalty then made my way back up the grid to finish in 29th.",
+          "logo": "/assets/tracks/monza.webp",
+          "watch": "https://www.youtube.com/live/7JP-A9I4qes",
+          "onboard": "https://www.youtube.com/live/U3JbS548d8Y"
+        },
+        {
           "event": "Round 2 \u00b7 Race 2",
           "venue": "Mid Ohio",
           "date": "2026-12-01",
