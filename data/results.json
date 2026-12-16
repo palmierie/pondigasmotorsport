@@ -5,6 +5,18 @@
       "year": 2026,
       "races": [
         {
+          "event": "Round 4",
+          "venue": "Nurburgring",
+          "date": "2026-12-15",
+          "class": "AM",
+          "position": "P12",
+          "qualified": "P26",
+          "recap": "I played it safe in qualifying as it is easy to get a track time invalidated at this track. Starting from P26 I made up a few positions early and got some minor wheel damage during the first lap. I had a solid first stint, making up 11 positions. There was some battling with the car ahead and behind coming out of the pits on cold tires. I made contact with car behind in turn 2 and made up a position in the same corner. I had a solid second stint and finished in P12 with a gap of 0.618 to the car behind.",
+          "logo": "/assets/tracks/nurburgring.webp",
+          "watch": "https://www.youtube.com/live/G7RLqfAIEhs",
+          "onboard": "https://www.youtube.com/live/iAwcjd9Y2EU"
+        },
+        {
           "event": "Round 3",
           "venue": "Monza",
           "date": "2026-12-08",
